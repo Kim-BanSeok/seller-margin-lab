@@ -291,8 +291,8 @@ export default function HomeClient() {
   }, [state.inputData]);
 
   const currentStatus = useMemo(() => {
-    return getTrafficLightStatus(currentResult.netPayout, currentResult.netMarginRate);
-  }, [currentResult.netPayout, currentResult.netMarginRate]);
+    return getTrafficLightStatus(currentResult.netProfit, currentResult.netMarginRate);
+  }, [currentResult.netProfit, currentResult.netMarginRate]);
 
   // 비교 모드: 두 플랫폼 계산
   const platform1Input: InputData = useMemo(() => {
@@ -327,13 +327,13 @@ export default function HomeClient() {
   const platform2Result = useMemo(() => calculateMargin(platform2Input), [platform2Input]);
 
   const platform1Status = useMemo(
-    () => getTrafficLightStatus(platform1Result.netPayout, platform1Result.netMarginRate),
-    [platform1Result.netPayout, platform1Result.netMarginRate]
+    () => getTrafficLightStatus(platform1Result.netProfit, platform1Result.netMarginRate),
+    [platform1Result.netProfit, platform1Result.netMarginRate]
   );
 
   const platform2Status = useMemo(
-    () => getTrafficLightStatus(platform2Result.netPayout, platform2Result.netMarginRate),
-    [platform2Result.netPayout, platform2Result.netMarginRate]
+    () => getTrafficLightStatus(platform2Result.netProfit, platform2Result.netMarginRate),
+    [platform2Result.netProfit, platform2Result.netMarginRate]
   );
 
   useEffect(() => {

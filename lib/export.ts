@@ -24,6 +24,7 @@ export function exportToCSV(
     [""],
     ["=== 입력 정보 ==="],
     ["판매가", formatNumberForCSV(inputData.salePrice)],
+    ["받은 배송비", formatNumberForCSV(inputData.receivedShipping ?? 0)],
     ["원가", formatNumberForCSV(inputData.cost)],
     ["출고 배송비", formatNumberForCSV(inputData.shipOut)],
     ["포장비", formatNumberForCSV(inputData.packaging)],
@@ -47,7 +48,7 @@ export function exportToCSV(
     ["정산금액", formatNumberForCSV(result.netPayout)],
     ["순이익", formatNumberForCSV(result.netProfit ?? result.netPayout)],
     ["실마진율", formatPercent(result.netMarginRate)],
-    ["손익분기 판매가 (BEP)", result.bep ? formatNumberForCSV(result.bep) : "계산 불가"],
+    ["손익분기 판매가 (BEP)", result.bep !== null ? formatNumberForCSV(result.bep) : "계산 불가"],
     [""],
     ["생성일시", new Date().toLocaleString("ko-KR")],
   ];
@@ -98,7 +99,7 @@ export function exportScenariosToCSV(
     formatNumberForCSV(scenario.result.totalFees),
     formatNumberForCSV(scenario.result.netPayout),
     formatPercent(scenario.result.netMarginRate),
-    scenario.result.bep ? formatNumberForCSV(scenario.result.bep) : "계산 불가",
+    scenario.result.bep !== null ? formatNumberForCSV(scenario.result.bep) : "계산 불가",
   ]);
 
   const csvContent = [

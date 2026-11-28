@@ -55,14 +55,14 @@ export default function GuidePage() {
           </p>
           <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
             <p className="font-mono text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">
-              실마진율 = (순이익 / 판매가) × 100
+              실마진율 = (순이익 / (판매가 + 받은 배송비)) × 100
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              순이익 = 판매가 - 매입가 - 플랫폼 수수료 - 부가세 - 배송비 - 포장비 - 광고비 - 기타 변동비 - 반품 비용
+              순이익 = 판매가 + 받은 배송비 - 총 수수료 - 원가 - 출고 배송비 - 포장비 - 광고비 - 기타 변동비 - 기대 반품 비용 - 추정 부가세
             </p>
           </div>
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed mt-4">
-            부가세는 일반 과세자의 경우 (판매가 - 매입가)의 부가가치에 대해 10%가 적용됩니다. 간이 과세자는 부가세가 0%로 계산됩니다. 매입가와 판매가를 부가세 포함 금액으로 입력해야 정확한 계산이 됩니다.
+            이 계산기의 부가세는 입력한 세율과 판매가·매입가 차이를 사용하는 단순 추정치입니다. 간이 과세 모드에서는 추정액을 별도로 빼지 않습니다. 실제 정산액이나 신고 세액과 다를 수 있습니다.
           </p>
         </section>
 
@@ -100,7 +100,7 @@ export default function GuidePage() {
             손익분기점(BEP)이란?
           </h2>
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-            <strong>손익분기점(Break-Even Point)</strong>은 순이익이 0원이 되는 판매가를 의미합니다. 이 금액 이하로 판매하면 적자가 발생합니다. 고정비(배송비, 포장비 등 주문당 일정 비용)가 있을 때, 수수료율과 비용 구조를 고려해 최소 판매가를 산출하는 데 활용할 수 있습니다.
+            <strong>손익분기점(Break-Even Point)</strong>은 현재 입력 조건으로 예상 순이익이 0원 이상이 되는 최소 판매가입니다. 고정비(배송비, 포장비 등 주문당 일정 비용)가 있을 때, 수수료율과 비용 구조를 고려해 최소 판매가를 산출하는 데 활용할 수 있습니다.
           </p>
         </section>
 

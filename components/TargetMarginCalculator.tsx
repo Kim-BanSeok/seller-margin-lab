@@ -74,20 +74,20 @@ export default function TargetMarginCalculator({ inputData }: TargetMarginCalcul
           </div>
         </div>
 
-        {targetPrice > 0 ? (
+        {targetPrice !== null ? (
           <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded border border-blue-100">
             <div className="text-xs text-gray-600 mb-1">필요 판매가</div>
             <div className="text-lg font-bold text-blue-700">
               {formatCurrency(targetPrice)}
             </div>
             <div className="text-xs text-gray-500 mt-1">
-              {formatPercent(targetMarginRate)} 마진율을 달성하려면 이 가격 이상 판매해야 합니다
+              {formatPercent(targetMarginRate)} 마진율을 달성하려면 최소 판매가예요
             </div>
           </div>
         ) : (
           <div className="p-3 bg-red-50 rounded border border-red-100">
             <div className="text-xs text-red-600">
-              계산 불가: 수수료율이 너무 높거나 목표 마진율이 비현실적입니다
+              계산 불가: 현재 비용과 수수료 조건에서는 목표 마진율에 도달할 수 없어요.
             </div>
           </div>
         )}

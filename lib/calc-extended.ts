@@ -1,5 +1,5 @@
 import type { InputData } from "./fees";
-import { calculateMargin } from "./calc";
+import { calculateMargin, calculateMinimumSalePrice } from "./calc";
 
 /**
  * 목표 마진율을 달성하기 위한 최소 판매가 계산
@@ -7,43 +7,8 @@ import { calculateMargin } from "./calc";
 export function calculateTargetPrice(
   inputData: Omit<InputData, "salePrice">,
   targetMarginRate: number
-): number {
-  const targetMarginDecimal = targetMarginRate / 100;
-  // 새로운 수수료 구조 사용 (하위 호환성 고려)
-  const feeRateTotal =
-    (inputData.baseFeeRate ?? inputData.platformFeeRate ?? 0) +
-    (inputData.linkageFeeRate ?? inputData.paymentFeeRate ?? 0);
-  const shippingFeeRate = inputData.shippingFeeRate || 0;
-
-  // 총 비용 계산 (판매가 제외)
-  const returnRateDecimal = inputData.returnRate / 100;
-  const expectedReturnCost = returnRateDecimal * inputData.returnShipBack;
-  const fixedPerOrder =
-    inputData.cost +
-    inputData.shipOut +
-    inputData.packaging +
-    inputData.adCostPerOrder +
-    inputData.otherVariable +
-    expectedReturnCost;
-  
-  // 받은 배송비에서 배송비 수수료 차감
-  const receivedShippingNet = (inputData.receivedShipping || 0) * (1 - shippingFeeRate);
-
-  // 목표 마진율 달성 공식:
-  // netPayout = (salePrice + receivedShippingNet) * targetMarginDecimal
-  // netPayout = salePrice + receivedShippingNet - (salePrice * feeRateTotal) - fixedPerOrder
-  // (salePrice + receivedShippingNet) * targetMarginDecimal = salePrice + receivedShippingNet - (salePrice * feeRateTotal) - fixedPerOrder
-  // salePrice * targetMarginDecimal + receivedShippingNet * targetMarginDecimal = salePrice * (1 - feeRateTotal) + receivedShippingNet - fixedPerOrder
-  // salePrice * (targetMarginDecimal - 1 + feeRateTotal) = -receivedShippingNet * targetMarginDecimal + receivedShippingNet - fixedPerOrder
-  // salePrice = (receivedShippingNet * (1 - targetMarginDecimal) - fixedPerOrder) / (1 - feeRateTotal - targetMarginDecimal)
-
-  const denominator = 1 - feeRateTotal - targetMarginDecimal;
-  if (denominator <= 0) {
-    return 0; // 계산 불가
-  }
-
-  const numerator = receivedShippingNet * (1 - targetMarginDecimal) - fixedPerOrder;
-  return numerator / denominator;
+): number | null {
+  return calculateMinimumSalePrice(inputData, targetMarginRate);
 }
 
 /**
@@ -63,12 +28,10 @@ export function simulateSales(
   quantity: number
 ): SalesSimulationResult {
   const result = calculateMargin(inputData);
-  const unitPrice = inputData.salePrice;
-
-  const totalRevenue = unitPrice * quantity;
+  const totalRevenue = result.gmv * quantity;
   const totalFees = result.totalFees * quantity;
   const totalCosts = result.totalCosts * quantity;
-  const netProfit = totalRevenue - totalFees - totalCosts;
+  const netProfit = result.netProfit * quantity;
   const averageProfitPerUnit = quantity > 0 ? netProfit / quantity : 0;
 
   return {

@@ -77,7 +77,7 @@ function ResultCards({ result, status }: ResultCardsProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.05 }}
-          className="relative overflow-hidden bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg p-3 sm:p-3 text-white shadow-md"
+          className={`relative overflow-hidden bg-gradient-to-br ${result.netProfit < 0 ? "from-red-600 to-rose-700" : "from-green-500 to-emerald-600"} rounded-lg p-3 sm:p-3 text-white shadow-md`}
           role="region"
           aria-label="순이익"
         >

@@ -53,7 +53,7 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
     if (result.bep === null) {
       alertsList.push({
         type: "error",
-        message: "손익분기점을 계산할 수 없습니다. 수수료율이 100% 이상입니다.",
+        message: "현재 수수료와 비용 조건에서는 손익분기 판매가를 계산할 수 없어요.",
       });
     }
 

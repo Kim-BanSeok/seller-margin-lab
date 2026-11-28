@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "tsc --outDir .margin-test --target es2020 --module commonjs --skipLibCheck lib/calc.ts lib/calc-extended.ts && node --test tests/margin.test.cjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

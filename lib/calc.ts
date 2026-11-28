@@ -9,8 +9,8 @@ export interface CalculationResult {
   vat: number; // 부가세
   expectedReturnCost: number; // 기대 반품 비용
   totalCosts: number; // 총 비용
-  netPayout: number; // 정산금액 (판매가 - 수수료)
-  netProfit: number; // 순이익 (판매가 - 매입가 - 수수료 - 부가세)
+  netPayout: number; // 예상 정산금액 (매출 - 총 수수료)
+  netProfit: number; // 예상 순이익 (정산금액 - 총 비용 - 추정 부가세)
   netMarginRate: number; // 실마진율 (%)
   feeRateTotal: number; // 총 수수료율 (소수)
   bep: number | null; // 손익분기 판매가 (계산불가면 null)
@@ -55,10 +55,52 @@ function calculateVAT(
   return Math.max(0, vat);
 }
 
+// Find the minimum whole-won price using the same costs and VAT estimate as
+// the order calculation. VAT changes the slope only above the item cost.
+function minimumPrice(
+  itemCost: number, shipping: number, shippingFee: number, costs: number,
+  feeRate: number, vatRate: number, targetFraction: number
+): number | null {
+  const required = costs + shippingFee - shipping * (1 - targetFraction);
+  const beforeVAT = 1 - feeRate - targetFraction;
+  const afterVAT = beforeVAT - vatRate / (100 + vatRate);
+
+  const reachesTarget = (price: number) => {
+    const revenue = price + shipping;
+    const profit = revenue - (price * feeRate + shippingFee) - costs -
+      calculateVAT(price, itemCost, vatRate);
+    return (targetFraction === 0 || revenue > 0) &&
+      profit - revenue * targetFraction >= -1e-8;
+  };
+  const wholePrice = (price: number) => {
+    const rounded = Math.ceil(price);
+    if (!Number.isSafeInteger(rounded)) return null;
+    if (rounded > 0 && reachesTarget(rounded - 1)) return rounded - 1;
+    return reachesTarget(rounded) ? rounded : null;
+  };
+
+  if (reachesTarget(0)) return 0;
+  // Zero sales with a positive target margin uses a zero margin, not 100%.
+  if (required <= 0 && reachesTarget(1)) return 1;
+  if (beforeVAT <= 0) return null;
+  const initial = required / beforeVAT;
+  if (initial <= itemCost) return wholePrice(initial);
+  if (afterVAT <= 0) return null;
+  return wholePrice(itemCost + (required - beforeVAT * itemCost) / afterVAT);
+}
+
 /**
  * 실마진 계산
  */
 export function calculateMargin(input: InputData): CalculationResult {
+  return calculateOrder(input, 0);
+}
+
+export function calculateMinimumSalePrice(input: Omit<InputData, "salePrice">, targetMarginRate: number): number | null {
+  return calculateOrder({ ...input, salePrice: 0 }, clampFeeRate(targetMarginRate / 100)).bep;
+}
+
+function calculateOrder(input: InputData, targetFraction: number): CalculationResult {
   // 입력값 보정
   const salePrice = clampNonNegative(input.salePrice);
   const receivedShipping = clampNonNegative(input.receivedShipping || 0);
@@ -67,7 +109,7 @@ export function calculateMargin(input: InputData): CalculationResult {
   const packaging = clampNonNegative(input.packaging);
   const adCostPerOrder = clampNonNegative(input.adCostPerOrder);
   const otherVariable = clampNonNegative(input.otherVariable);
-  const returnRate = clampNonNegative(input.returnRate);
+  const returnRate = Math.min(100, clampNonNegative(input.returnRate));
   const returnShipBack = clampNonNegative(input.returnShipBack);
   
   // 수수료율 (하위 호환 고려)
@@ -81,7 +123,7 @@ export function calculateMargin(input: InputData): CalculationResult {
   
   // 부가세 설정
   const taxType = input.taxType ?? "general";
-  const vatRate = taxType === "simple" ? 0 : (input.vatRate ?? 10); // 간이 과세자는 0%, 일반 과세자는 기본 10%
+  const vatRate = taxType === "simple" ? 0 : clampNonNegative(input.vatRate ?? 10); // 간이 과세자는 0%, 일반 과세자는 기본 10%
 
   // GMV (판매가 + 받은 배송비)
   const gmv = salePrice + receivedShipping;
@@ -109,28 +151,12 @@ export function calculateMargin(input: InputData): CalculationResult {
     expectedReturnCost;
   const totalCosts = fixedPerOrder;
 
-  // 정산금액 = 판매가 - 수수료
-  const netPayout = salePrice - totalFees;
+  const netPayout = gmv - totalFees;
+  const netProfit = netPayout - totalCosts - vat;
+  const netMarginRate = gmv > 0 ? (netProfit / gmv) * 100 : 0;
 
-  // 순이익 = 판매가 - 매입가 - 수수료 - 부가세
-  const netProfit = salePrice - cost - totalFees - vat;
-
-  // 실마진율 계산 = (순이익 / 판매가) * 100
-  const netMarginRate = salePrice > 0 ? (netProfit / salePrice) * 100 : 0;
-
-  // 총 수수료율
   const feeRateTotal = baseFeeRate + linkageFeeRate;
-
-  // 손익분기 판매가 계산
-  let bep: number | null = null;
-  if (feeRateTotal < 1) {
-    const denominator = 1 - feeRateTotal;
-    if (denominator > 0) {
-      // 부가세를 고려한 손익분기점 계산
-      const costWithVAT = fixedPerOrder + (vatRate > 0 ? calculateVAT(0, cost, vatRate) : 0);
-      bep = costWithVAT / denominator;
-    }
-  }
+  const bep = minimumPrice(cost, receivedShipping, shippingFee, totalCosts, feeRateTotal, vatRate, targetFraction);
 
   return {
     gmv,
@@ -158,10 +184,10 @@ export function calculateMargin(input: InputData): CalculationResult {
  * 신호등 상태 계산
  */
 export function getTrafficLightStatus(
-  netPayout: number,
+  netProfit: number,
   netMarginRate: number
 ): TrafficLightStatus {
-  if (netPayout < 0) {
+  if (netProfit < 0) {
     return "RED";
   }
   if (netMarginRate < 10) {

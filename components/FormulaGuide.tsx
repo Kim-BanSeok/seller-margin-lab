@@ -58,25 +58,25 @@ export default function FormulaGuide() {
                   <li className="flex items-start gap-2">
                     <span className="text-blue-600 font-bold mt-0.5">•</span>
                     <div>
-                      <span className="font-semibold">마진율</span> = (판매가 - 매입가 - 수수료 - 부가세) / 판매가 × 100
+                      <span className="font-semibold">마진율</span> = 순이익 / (판매가 + 받은 배송비) × 100
                     </div>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-blue-600 font-bold mt-0.5">•</span>
                     <div>
-                      <span className="font-semibold">부가세</span> = (판매가 - 매입가) / ((100 + 부가세율)/100) × (부가세율/100)
+                      <span className="font-semibold">총 비용</span> = 원가 + 출고 배송비 + 포장비 + 주문당 광고비 + 기타 변동비 + 기대 반품 비용
                     </div>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-blue-600 font-bold mt-0.5">•</span>
                     <div>
-                      <span className="font-semibold">정산금액</span> = 판매가 - 수수료
+                      <span className="font-semibold">정산금액</span> = 판매가 + 받은 배송비 - 총 수수료
                     </div>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="text-blue-600 font-bold mt-0.5">•</span>
                     <div>
-                      <span className="font-semibold">순이익</span> = 판매가 - 매입가 - 수수료 - 부가세
+                      <span className="font-semibold">순이익</span> = 정산금액 - 총 비용 - 추정 부가세
                     </div>
                   </li>
                 </ul>

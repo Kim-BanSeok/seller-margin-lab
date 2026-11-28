@@ -154,7 +154,7 @@ export default function ScenarioCompare({ baseInputData }: ScenarioCompareProps)
               <div className="p-1.5 bg-orange-50 rounded">
                 <div className="text-gray-600">BEP</div>
                 <div className="font-bold text-orange-700">
-                  {scenario.result.bep ? formatCurrency(scenario.result.bep) : "불가"}
+                  {scenario.result.bep !== null ? formatCurrency(scenario.result.bep) : "불가"}
                 </div>
               </div>
             </div>
