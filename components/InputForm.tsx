@@ -422,10 +422,7 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  handleChange("taxType", "simple");
-                  handleChange("vatRate", 0);
-                }}
+                onClick={() => handleChange("taxType", "simple")}
                 className={`px-3 py-2 rounded-lg border-2 transition-all text-sm font-medium ${
                   (inputData.taxType ?? "general") === "simple"
                     ? "border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
