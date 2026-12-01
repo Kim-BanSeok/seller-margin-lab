@@ -14,6 +14,7 @@ export default function ActionButtons({ onReset, shareUrl }: ActionButtonsProps)
   const [copied, setCopied] = useState(false);
 
   const handleCopyLink = async () => {
+    if (!window.confirm("공유 링크에는 판매가·원가·수수료·광고비 등 계산 조건이 포함됩니다. 링크를 받은 사람은 값을 볼 수 있습니다. 복사할까요?")) return;
     const success = await copyToClipboard(shareUrl);
     if (success) {
       setCopied(true);

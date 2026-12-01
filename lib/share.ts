@@ -65,7 +65,7 @@ export function deserializeState(searchParams: URLSearchParams): AppState | null
       const value = searchParams.get(key);
       if (value === null) return defaultValue;
       const parsed = parseFloat(value);
-      return isNaN(parsed) ? defaultValue : parsed;
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : defaultValue;
     };
 
     const inputData: InputData = {
@@ -78,10 +78,10 @@ export function deserializeState(searchParams: URLSearchParams): AppState | null
       otherVariable: parseNumber("otherVariable"),
       returnRate: parseNumber("returnRate"),
       returnShipBack: parseNumber("returnShipBack"),
-      baseFeeRate: parseNumber("baseFeeRate"),
-      linkageFeeRate: parseNumber("linkageFeeRate"),
+      baseFeeRate: parseNumber("baseFeeRate", parseNumber("platformFeeRate")),
+      linkageFeeRate: parseNumber("linkageFeeRate", parseNumber("paymentFeeRate")),
       shippingFeeRate: parseNumber("shippingFeeRate"),
-      taxType: (searchParams.get("taxType") as "general" | "simple") || "general",
+      taxType: searchParams.get("taxType") === "simple" ? "simple" : "general",
       vatRate: parseNumber("vatRate", 10),
       // 하위 호환
       platformFeeRate: parseNumber("platformFeeRate"),
@@ -98,3 +98,8 @@ export function deserializeState(searchParams: URLSearchParams): AppState | null
   }
 }
 
+
+/** Fragments are restored in the browser and are not included in HTTP requests. */
+export function buildShareUrl(origin: string, state: AppState): string {
+  return `${origin}/#${serializeState(state)}`;
+}

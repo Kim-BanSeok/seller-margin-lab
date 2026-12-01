@@ -1,15 +1,8 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { ArrowLeft, Calculator, TrendingUp } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "실마진 계산 가이드 | 온라인 셀러 수익성 분석 방법",
-  description: "온라인 셀러를 위한 실마진 개념, 플랫폼별 수수료 비교, 마진율 계산 공식, 부가세 처리, 손익분기점 분석 방법을 상세히 안내합니다.",
-  openGraph: {
-    title: "실마진 계산 가이드 | 온라인 셀러 수익성 분석 방법",
-    description: "실마진 개념부터 플랫폼 수수료 비교까지, 온라인 셀러가 알아야 할 수익성 분석의 모든 것.",
-  },
-};
+export const metadata = pageMetadata("실마진 계산 가이드", "정산금과 순이익의 차이, 수수료와 배송비 입력 방법, 부가세 추정의 한계", "/guide");
 
 export default function GuidePage() {
   return (
@@ -73,23 +66,8 @@ export default function GuidePage() {
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
             온라인 쇼핑 플랫폼마다 수수료 구조가 다릅니다. 주요 플랫폼의 수수료 특성을 요약하면:
           </p>
-          <ul className="list-disc pl-6 space-y-2 text-gray-700 dark:text-gray-300">
-            <li>
-              <strong>스마트스토어:</strong> 기본 판매 수수료 약 3.63%, 연동 수수료(네이버 쇼핑 노출 시) 약 3%, 배송비 수수료 약 3.63%. 카테고리별로 차이가 있습니다.
-            </li>
-            <li>
-              <strong>쿠팡:</strong> 기본 판매 수수료 약 11.88%, 배송비 수수료 약 3.3%. 연동 수수료 없음.
-            </li>
-            <li>
-              <strong>11번가·지마켓·옥션:</strong> 기본 수수료 약 13%, 연동 수수료 약 2%, 배송비 수수료 약 3.3%.
-            </li>
-            <li>
-              <strong>카페24:</strong> 셀프호스팅이라 플랫폼 수수료는 낮으나(약 3%), 결제 수수료 등이 별도 발생합니다.
-            </li>
-            <li>
-              <strong>도매꾹:</strong> 기본 수수료 약 5%로 도매/B2B 중심 플랫폼 중 상대적으로 낮은 편입니다.
-            </li>
-          </ul>
+          <p>플랫폼 선택 시 표시되는 수수료는 계산 시작용 예시입니다. 실제 최신 요율을 보증하지 않습니다. 판매자센터에서 상품 카테고리·유입 경로·결제 수단별 요율과 부가세 포함 여부를 확인하고 직접 수정하세요. 배송비에 적용되는 수수료도 별도로 확인하세요.</p>
+
           <p className="text-gray-700 dark:text-gray-300 leading-relaxed mt-4">
             같은 상품이라도 플랫폼에 따라 실마진이 크게 달라질 수 있으므로, 진입 전 플랫폼 비교를 꼭 해보시기 바랍니다.
           </p>
@@ -115,7 +93,7 @@ export default function GuidePage() {
             <li>판매 전 예상 마진율 확인</li>
             <li>플랫폼 간 수수료 비교로 진입 플랫폼 선택</li>
             <li>할인·프로모션 시 최소 판매가 산출</li>
-            <li>부가세 포함/제외 가격 입력으로 정확한 세금 반영</li>
+            <li>일관된 가격 기준을 사용하고 실제 신고 세액은 별도로 확인</li>
             <li>반품율·광고비 입력으로 현실적인 수익성 예측</li>
           </ul>
         </section>

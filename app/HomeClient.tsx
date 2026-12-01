@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import PlatformTabs from "@/components/PlatformTabs";
 import PlatformDropdown from "@/components/PlatformDropdown";
@@ -43,13 +43,12 @@ const ChartSection = dynamic(() => import("@/components/ChartSection"), {
 import type { Platform, InputData } from "@/lib/fees";
 import { FEE_PRESETS, PLATFORM_NAMES } from "@/lib/fees";
 import { calculateMargin, getTrafficLightStatus } from "@/lib/calc";
-import { serializeState, deserializeState } from "@/lib/share";
+import { buildShareUrl, deserializeState } from "@/lib/share";
 
 type FeatureTab = "main" | "target" | "simulation" | "forecast" | "roi" | "scenario" | "history" | "preset";
 
 export default function HomeClient() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const reportRef = useRef<HTMLDivElement>(null);
   const [activeFeatureTab, setActiveFeatureTab] = useState<FeatureTab>("main");
   const [isLightMode, setIsLightMode] = useState(false);
@@ -139,11 +138,19 @@ export default function HomeClient() {
   }, [isDarkMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const restored = deserializeState(searchParams);
-    if (restored) {
-      setState({ platform: restored.platform, inputData: restored.inputData });
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const restoreLink = () => {
+      const restored = deserializeState(new URLSearchParams(window.location.hash.slice(1)))
+        ?? deserializeState(new URLSearchParams(window.location.search));
+      if (restored) {
+        // Keep the router's history state when clearing sensitive URL values.
+        window.history.replaceState(window.history.state, "", "/");
+        setState({ platform: restored.platform, inputData: restored.inputData });
+      }
+    };
+    restoreLink();
+    window.addEventListener("hashchange", restoreLink);
+    return () => window.removeEventListener("hashchange", restoreLink);
+  }, []);
 
   const handlePlatformChange = (platform: Platform | "compare") => {
     if (platform === "compare") {
@@ -336,26 +343,12 @@ export default function HomeClient() {
     [platform2Result.netProfit, platform2Result.netMarginRate]
   );
 
-  useEffect(() => {
-    if (state.platform !== "compare") {
-      const newQuery = serializeState({
-        platform: state.platform as Platform,
+  // Explicit sharing only: editing prices must not send them in navigation requests.
+  const shareUrl = typeof window !== "undefined"
+    ? buildShareUrl(window.location.origin, {
+        platform: state.platform === "compare" ? "smartstore" : state.platform,
         inputData: state.inputData,
-      });
-      const currentQuery = searchParams.toString();
-      if (newQuery !== currentQuery) {
-        router.replace(`/?${newQuery}`, { scroll: false });
-      }
-    }
-  }, [state, router, searchParams]);
-
-  const shareUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/?${serializeState({
-          platform: state.platform === "compare" ? "smartstore" : (state.platform as Platform),
-          inputData: state.inputData,
-        })}`
-      : "";
+      }) : "";
 
   const isCompareMode = state.platform === "compare";
 
@@ -365,8 +358,9 @@ export default function HomeClient() {
         <div className="flex flex-col sm:flex-row items-start sm:items-start justify-between gap-2 sm:gap-0 mb-3">
           <div className="flex-1 min-w-0">
             <Header />
+            <p className="mt-2 text-xs text-gray-600 dark:text-gray-300">입력값은 자동으로 URL에 기록하지 않습니다. 공유 링크에는 원가·광고비 등 계산 조건이 포함됩니다.</p>
           </div>
-          <div className="flex gap-1.5 sm:gap-2 w-full sm:w-auto no-print">
+          <div className="flex flex-wrap sm:flex-nowrap gap-1.5 sm:gap-2 w-full sm:w-auto no-print">
             <button
               onClick={() => setIsLightMode(!isLightMode)}
               className={`px-3 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-xs rounded transition-colors flex-1 sm:flex-none min-w-[80px] sm:min-w-0 ${
