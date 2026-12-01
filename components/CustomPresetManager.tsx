@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Save, X, Trash2, Plus } from "lucide-react";
+import { Trash2, Plus } from "lucide-react";
+import ModalDialog from "./ModalDialog";
 import type { CustomPreset } from "@/lib/storage";
 import { getCustomPresets, saveCustomPreset, deleteCustomPreset } from "@/lib/storage";
 import { formatPercent } from "@/lib/utils";
@@ -64,19 +65,8 @@ export default function CustomPresetManager({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full">
-        <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-lg font-bold text-gray-800">수수료 프리셋 관리</h2>
-          <button
-            onClick={onClose}
-            className="p-1.5 hover:bg-gray-100 rounded transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="p-4 space-y-3">
+    <ModalDialog title="수수료 프리셋 관리" closeLabel="프리셋 창 닫기" onClose={onClose}>
+        <div className="space-y-3">
           <button
             onClick={() => setShowSaveForm(!showSaveForm)}
             className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
@@ -93,7 +83,8 @@ export default function CustomPresetManager({
                 onChange={(e) => setPresetName(e.target.value)}
                 placeholder="프리셋 이름 입력"
                 className="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 mb-2"
-                onKeyPress={(e) => e.key === "Enter" && handleSave()}
+                aria-label="프리셋 이름"
+                onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && handleSave()}
               />
               <div className="flex gap-2">
                 <button
@@ -115,7 +106,7 @@ export default function CustomPresetManager({
             </div>
           )}
 
-          <div className="space-y-2 max-h-64 overflow-y-auto">
+          <div className="preset-list space-y-2">
             {presets.length === 0 ? (
               <div className="text-center py-8 text-gray-500 text-sm">
                 저장된 프리셋이 없습니다
@@ -147,6 +138,7 @@ export default function CustomPresetManager({
                     </button>
                     <button
                       onClick={() => handleDelete(preset.id)}
+                      aria-label={`${preset.name} 프리셋 삭제`}
                       className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -157,8 +149,7 @@ export default function CustomPresetManager({
             )}
           </div>
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }
 

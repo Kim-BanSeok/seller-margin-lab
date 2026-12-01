@@ -264,3 +264,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 .report-panel>.panel-heading svg {color:var(--muted);}
 .tax-type-button {padding:11px 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--surface);font-size:12px;min-height:44px;}
 .tax-type-button.border-blue-600,.dark .tax-type-button.border-blue-600 {border-color:var(--accent);background:var(--accent-soft);color:var(--accent);}
+
+/* Native top-layer dialog keeps close controls above animated containers. */
+.app-dialog {width:calc(100% - 32px);max-width:460px;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 24px 80px #07151f40;overflow:hidden;}
+.app-dialog::backdrop {background:#0b1e2c99;}
+.dialog-frame {display:flex;flex-direction:column;max-height:calc(100dvh - 34px);}
+.dialog-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);flex-shrink:0;}
+.dialog-heading h2 {font-size:16px;font-weight:700;min-width:0;}
+.dialog-close {min-height:44px;flex-shrink:0;color:var(--ink);}
+.dialog-content {padding:20px;overflow-y:auto;min-height:0;overscroll-behavior:contain;}
+.dialog-footer {display:flex;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line);flex-shrink:0;}
+.dialog-footer button {min-width:90px;min-height:44px;}
+.app-dialog .text-gray-800 {color:var(--ink);}
+.app-dialog .text-gray-500 {color:var(--muted);}
+.app-dialog .bg-gray-50 {background:var(--surface-soft);}
+.app-dialog input {background:var(--surface);color:var(--ink);border-color:var(--line);}
+.preset-list>div {border-color:var(--line);}
+.preset-list .flex-1 {min-width:0;overflow-wrap:anywhere;}
