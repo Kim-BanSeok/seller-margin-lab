@@ -60,7 +60,6 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
     return alertsList;
   }, [result, settings, status]);
 
-  if (alerts.length === 0 && !showSettings) return null;
 
   return (
     <div className="calc-panel alert-panel">
@@ -78,9 +77,9 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
           onClick={() => setShowSettings(!showSettings)}
           aria-label="알림 설정"
           aria-expanded={showSettings}
-          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
+          className="toolbar-button"
         >
-          <Settings className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400" />
+          <Settings className="w-3.5 h-3.5" aria-hidden="true" /><span>설정</span>
         </button>
       </div>
 
@@ -94,6 +93,7 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
               onChange={(e) =>
                 setSettings({ ...settings, enableAlerts: e.target.checked })
               }
+              aria-label="알림 활성화"
               className="rounded"
             />
           </div>
@@ -103,6 +103,7 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
             </label>
             <input
               type="range"
+              aria-label="최소 마진율 알림 기준"
               min="0"
               max="50"
               step="1"
@@ -119,6 +120,7 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
             </label>
             <input
               type="range"
+              aria-label="최대 수수료율 알림 기준"
               min="0"
               max="100"
               step="1"
@@ -129,6 +131,7 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
               className="w-full accent-blue-600 dark:accent-blue-500"
             />
           </div>
+          <button type="button" className="toolbar-button w-full" onClick={()=>setShowSettings(false)}>알림 설정 닫기</button>
         </div>
       )}
 
@@ -158,10 +161,11 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
         </div>
       )}
 
+      {!settings.enableAlerts && <p className="text-xs text-gray-500">알림이 꺼져 있습니다. 설정에서 다시 켤 수 있습니다.</p>}
       {alerts.length === 0 && settings.enableAlerts && (
         <div className="flex items-center gap-2 p-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded text-xs text-green-700 dark:text-green-400">
           <CheckCircle2 className="w-4 h-4" />
-          <span>모든 지표가 정상 범위입니다</span>
+          <span>현재 활성화된 알림이 없습니다</span>
         </div>
       )}
     </div>

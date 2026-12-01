@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   Calculator,
   Target,
@@ -23,7 +22,6 @@ interface FeatureTabsProps {
 }
 
 export default function FeatureTabs({ activeTab, onTabChange }: FeatureTabsProps) {
-  const [isMobileDropdownOpen, setIsMobileDropdownOpen] = useState(false);
 
   const tabs: Array<{ id: FeatureTab; label: string; icon: React.ReactNode }> = [
     { id: "main", label: "기본 계산", icon: <Calculator className="w-3.5 h-3.5" /> },
@@ -36,65 +34,10 @@ export default function FeatureTabs({ activeTab, onTabChange }: FeatureTabsProps
     { id: "preset", label: "프리셋", icon: <Settings className="w-3.5 h-3.5" /> },
   ];
 
-  const activeTabData = tabs.find((tab) => tab.id === activeTab) || tabs[0];
 
   return (
     <>
-      {/* 모바일: 드롭다운 */}
-      <div className="sm:hidden">
-        <button
-          onClick={() => setIsMobileDropdownOpen(!isMobileDropdownOpen)}
-          className="w-full flex items-center justify-between px-3 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-          aria-label="기능 탭 선택"
-          aria-expanded={isMobileDropdownOpen}
-          aria-haspopup="listbox"
-        >
-          <div className="flex items-center gap-2">
-            {activeTabData.icon}
-            <span>{activeTabData.label}</span>
-          </div>
-          <ChevronDown
-            className={`w-4 h-4 text-gray-500 dark:text-gray-400 transition-transform ${
-              isMobileDropdownOpen ? "transform rotate-180" : ""
-            }`}
-          />
-        </button>
-
-        {isMobileDropdownOpen && (
-          <>
-            <div
-              className="fixed inset-0 z-10 bg-black/20"
-              onClick={() => setIsMobileDropdownOpen(false)}
-            />
-            <div 
-              className="absolute left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-20 max-h-80 overflow-y-auto"
-              role="listbox"
-              aria-label="기능 탭 목록"
-            >
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => {
-                    onTabChange(tab.id);
-                    setIsMobileDropdownOpen(false);
-                  }}
-                  className={`w-full flex items-center gap-2 px-4 py-3 text-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
-                    activeTab === tab.id
-                      ? "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 font-medium border-l-2 border-blue-600 dark:border-blue-500"
-                      : "text-gray-700 dark:text-gray-300"
-                  }`}
-                  role="option"
-                  aria-selected={activeTab === tab.id}
-                  aria-label={tab.label}
-                >
-                  {tab.icon}
-                  <span>{tab.label}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+      <div className="sm:hidden native-select-wrap"><select className="native-select" aria-label="기능 탭 선택" value={activeTab} onChange={e=>onTabChange(e.target.value as FeatureTab)}>{tabs.map(tab=><option key={tab.id} value={tab.id}>{tab.label}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></div>
 
       {/* 데스크톱: 탭 형태 */}
       <div className="feature-tabs" role="tablist" aria-label="분석 기능">

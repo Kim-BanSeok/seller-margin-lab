@@ -137,7 +137,7 @@ export default function HomeClient() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isDarkMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isDarkMode, state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const restoreLink = () => {
@@ -493,7 +493,7 @@ export default function HomeClient() {
           )}
 
           {isCompareMode && (
-            <div className="space-y-3">
+            <div className="comparison-workspace space-y-3">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
                 <div className="lg:col-span-1">
                   <motion.div

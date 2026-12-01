@@ -26,7 +26,7 @@ export default function SalesSimulation({ inputData }: SalesSimulationProps) {
   const quickQuantities = [10, 50, 100, 200, 500, 1000];
 
   return (
-    <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+    <div className="calc-panel feature-panel">
       <div className="flex items-center gap-2 mb-3">
         <BarChart3 className="w-4 h-4 text-blue-600" />
         <h3 className="text-sm font-semibold text-gray-800">판매량별 수익 시뮬레이션</h3>
@@ -35,9 +35,9 @@ export default function SalesSimulation({ inputData }: SalesSimulationProps) {
       <div className="space-y-3">
         <div>
           <label className="block text-xs text-gray-600 mb-1">판매량 (개)</label>
-          <div className="flex gap-2">
+          <div className="quick-control-row">
             <input
-              type="number"
+              type="number" aria-label="판매량"
               value={quantity}
               onChange={(e) => setQuantity(Math.max(0, parseInt(e.target.value) || 0))}
               className="flex-1 px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -103,7 +103,7 @@ export default function SalesSimulation({ inputData }: SalesSimulationProps) {
                     />
                     <Tooltip
                       formatter={(value: number) => formatCurrency(value)}
-                      contentStyle={{ fontSize: "11px" }}
+                      contentStyle={{ fontSize: "11px", backgroundColor: "var(--surface)", color: "var(--ink)", border: "1px solid var(--line)" }}
                     />
                     <Bar dataKey="value" fill="#3b82f6" radius={[4, 4, 0, 0]} />
                   </BarChart>

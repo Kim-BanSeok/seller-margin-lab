@@ -32,7 +32,7 @@ export default function MonthlyForecast({ inputData }: MonthlyForecastProps) {
   };
 
   return (
-    <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+    <div className="calc-panel feature-panel">
       <div className="flex items-center gap-2 mb-3">
         <Calendar className="w-4 h-4 text-blue-600" />
         <h3 className="text-sm font-semibold text-gray-800">월별/연간 수익 예측</h3>
@@ -45,7 +45,7 @@ export default function MonthlyForecast({ inputData }: MonthlyForecastProps) {
               <div key={index} className="space-y-1">
                 <label className="block text-gray-600 text-center">{index + 1}월</label>
                 <input
-                  type="number"
+                  type="number" aria-label={`${index + 1}월 판매량`}
                   value={sales}
                   onChange={(e) => updateMonthlySales(index, parseInt(e.target.value) || 0)}
                   className="w-full px-1.5 py-1 border border-gray-300 rounded text-xs text-center focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -90,7 +90,7 @@ export default function MonthlyForecast({ inputData }: MonthlyForecastProps) {
                 />
                 <Tooltip
                   formatter={(value: number) => formatCurrency(value)}
-                  contentStyle={{ fontSize: "11px" }}
+                  contentStyle={{ fontSize: "11px", backgroundColor: "var(--surface)", color: "var(--ink)", border: "1px solid var(--line)" }}
                 />
                 <Legend wrapperStyle={{ fontSize: "11px" }} />
                 <Line

@@ -19,7 +19,7 @@ export default function ROICalculator({ inputData }: ROICalculatorProps) {
   const quickInvestments = [500000, 1000000, 2000000, 5000000, 10000000];
 
   return (
-    <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+    <div className="calc-panel feature-panel">
       <div className="flex items-center gap-2 mb-3">
         <TrendingUp className="w-4 h-4 text-blue-600" />
         <h3 className="text-sm font-semibold text-gray-800">ROI 계산</h3>
@@ -28,9 +28,9 @@ export default function ROICalculator({ inputData }: ROICalculatorProps) {
       <div className="space-y-3">
         <div>
           <label className="block text-xs text-gray-600 mb-1">초기 투자 비용 (원)</label>
-          <div className="flex gap-2">
+          <div className="quick-control-row">
             <input
-              type="number"
+              type="number" aria-label="초기 투자 비용"
               value={initialInvestment}
               onChange={(e) => setInitialInvestment(Math.max(0, parseInt(e.target.value) || 0))}
               className="flex-1 px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -57,7 +57,7 @@ export default function ROICalculator({ inputData }: ROICalculatorProps) {
         <div>
           <label className="block text-xs text-gray-600 mb-1">월 판매량 (개)</label>
           <input
-            type="number"
+            type="number" aria-label="월 판매량"
             value={monthlySalesQuantity}
             onChange={(e) => setMonthlySalesQuantity(Math.max(0, parseInt(e.target.value) || 0))}
             className="w-full px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"

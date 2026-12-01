@@ -70,7 +70,7 @@ export default function ScenarioCompare({ baseInputData }: ScenarioCompareProps)
   };
 
   return (
-    <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+    <div className="calc-panel feature-panel">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
           <GitCompare className="w-4 h-4 text-blue-600" />
@@ -92,7 +92,7 @@ export default function ScenarioCompare({ baseInputData }: ScenarioCompareProps)
           <div key={scenario.id} className="border border-gray-200 rounded-lg p-2">
             <div className="flex items-center justify-between mb-2">
               <input
-                type="text"
+                type="text" aria-label={`시나리오 ${index+1} 이름`}
                 value={scenario.name}
                 onChange={(e) => {
                   setScenarios(
@@ -106,9 +106,10 @@ export default function ScenarioCompare({ baseInputData }: ScenarioCompareProps)
               {scenarios.length > 1 && (
                 <button
                   onClick={() => removeScenario(scenario.id)}
-                  className="p-1 text-red-600 hover:bg-red-50 rounded"
+                  aria-label={`${scenario.name} 삭제`}
+                  className="toolbar-button scenario-remove"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-3.5 h-3.5" aria-hidden="true" /><span>삭제</span>
                 </button>
               )}
             </div>
@@ -118,6 +119,7 @@ export default function ScenarioCompare({ baseInputData }: ScenarioCompareProps)
                 <label className="text-xs text-gray-600">판매가</label>
                 <input
                   type="number"
+                  aria-label={`${scenario.name} 판매가`}
                   value={scenario.inputData.salePrice}
                   onChange={(e) =>
                     updateScenario(scenario.id, "salePrice", parseFloat(e.target.value) || 0)
@@ -129,6 +131,7 @@ export default function ScenarioCompare({ baseInputData }: ScenarioCompareProps)
                 <label className="text-xs text-gray-600">원가</label>
                 <input
                   type="number"
+                  aria-label={`${scenario.name} 원가`}
                   value={scenario.inputData.cost}
                   onChange={(e) =>
                     updateScenario(scenario.id, "cost", parseFloat(e.target.value) || 0)

@@ -80,7 +80,7 @@ function InputField({
           <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
             {icon}
             <span>{label}</span>
-            <Tooltip content={tooltip} />
+            <Tooltip content={tooltip} label={label} />
           </label>
         </div>
 
@@ -175,7 +175,6 @@ function InputField({
             inputMode="decimal"
             placeholder="0"
             aria-label={label}
-            aria-describedby={tooltip ? `${label}-tooltip` : undefined}
           />
           {suffix && value > 0 && (
             <span className="field-unit">

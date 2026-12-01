@@ -37,7 +37,7 @@ export default function TargetMarginCalculator({ inputData }: TargetMarginCalcul
   );
 
   return (
-    <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+    <div className="calc-panel feature-panel">
       <div className="flex items-center gap-2 mb-3">
         <Target className="w-4 h-4 text-blue-600" />
         <h3 className="text-sm font-semibold text-gray-800">목표 마진율 달성 판매가</h3>
@@ -46,9 +46,9 @@ export default function TargetMarginCalculator({ inputData }: TargetMarginCalcul
       <div className="space-y-2">
         <div>
           <label className="block text-xs text-gray-600 mb-1">목표 마진율 (%)</label>
-          <div className="flex gap-2">
+          <div className="quick-control-row">
             <input
-              type="number"
+              type="number" aria-label="목표 마진율"
               value={targetMarginRate}
               onChange={(e) => setTargetMarginRate(Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)))}
               className="flex-1 px-2 py-1.5 border border-gray-300 rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -56,7 +56,7 @@ export default function TargetMarginCalculator({ inputData }: TargetMarginCalcul
               max="100"
               step="0.1"
             />
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               {[10, 15, 20, 25, 30].map((rate) => (
                 <button
                   key={rate}
