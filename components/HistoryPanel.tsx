@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { History, X, Download, Trash2 } from "lucide-react";
+import { History, Trash2 } from "lucide-react";
+import ModalDialog from "./ModalDialog";
 import type { SavedCalculation } from "@/lib/storage";
 import {
   getSavedCalculations,
@@ -44,33 +45,11 @@ export default function HistoryPanel({ onLoad, onClose }: HistoryPanelProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[80vh] flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b">
-          <div className="flex items-center gap-2">
-            <History className="w-5 h-5 text-gray-600" />
-            <h2 className="text-lg font-bold text-gray-800">계산 히스토리</h2>
-            <span className="text-sm text-gray-500">({calculations.length}개)</span>
-          </div>
-          <div className="flex gap-2">
-            {calculations.length > 0 && (
-              <button
-                onClick={handleClearAll}
-                className="px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 rounded transition-colors"
-              >
-                전체 삭제
-              </button>
-            )}
-            <button
-              onClick={onClose}
-              className="p-1.5 hover:bg-gray-100 rounded transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-y-auto p-4">
+    <ModalDialog title="계산 히스토리" closeLabel="히스토리 창 닫기" wide onClose={onClose}>
+      <div className="history-toolbar"><span>저장된 계산 {calculations.length}개</span>
+        {calculations.length > 0 && <button type="button" onClick={handleClearAll} className="toolbar-button history-clear">전체 삭제</button>}
+      </div>
+        <div className="history-list">
           {calculations.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
               <History className="w-12 h-12 mx-auto mb-3 opacity-50" />
@@ -81,18 +60,18 @@ export default function HistoryPanel({ onLoad, onClose }: HistoryPanelProps) {
               {calculations.map((calc) => (
                 <div
                   key={calc.id}
-                  className="border border-gray-200 rounded-lg p-3 hover:bg-gray-50 transition-colors"
+                  className="history-record"
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="history-record-content">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
                         <h3 className="font-semibold text-gray-800 truncate">{calc.name}</h3>
                         <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded">
                           {calc.platform === "smartstore" ? "스마트스토어" : "쿠팡"}
                         </span>
                       </div>
                       {calc.result && (
-                        <div className="flex gap-4 text-sm text-gray-600 mb-2">
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 mb-2">
                           <span>실수령: {formatCurrency(calc.result.netPayout)}</span>
                           <span>마진율: {formatPercent(calc.result.netMarginRate)}</span>
                         </div>
@@ -110,6 +89,7 @@ export default function HistoryPanel({ onLoad, onClose }: HistoryPanelProps) {
                       </button>
                       <button
                         onClick={() => handleDelete(calc.id)}
+                        aria-label={`${calc.name} 기록 삭제`}
                         className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -121,8 +101,7 @@ export default function HistoryPanel({ onLoad, onClose }: HistoryPanelProps) {
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </ModalDialog>
   );
 }
 

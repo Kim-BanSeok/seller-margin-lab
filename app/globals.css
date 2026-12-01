@@ -281,3 +281,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 .app-dialog input {background:var(--surface);color:var(--ink);border-color:var(--line);}
 .preset-list>div {border-color:var(--line);}
 .preset-list .flex-1 {min-width:0;overflow-wrap:anywhere;}
+
+.app-dialog.dialog-wide {max-width:640px;}
+.history-toolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;font-size:12px;color:var(--muted);}
+.history-clear {color:var(--negative);}
+.history-record {border:1px solid var(--line);border-radius:10px;padding:14px;}
+.history-record:hover {background:var(--surface-soft);}
+.history-record-content {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.history-record .text-gray-600 {color:var(--muted);}
+.history-record button {min-height:40px;flex-shrink:0;}
+@media(max-width:479px) {.history-record-content {flex-direction:column;}.history-record-content>.flex-1 {width:100%;}}

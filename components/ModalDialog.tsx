@@ -4,9 +4,10 @@ import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
-export default function ModalDialog({ title, closeLabel = "창 닫기", onClose, children }: {
+export default function ModalDialog({ title, closeLabel = "창 닫기", wide = false, onClose, children }: {
   title: string;
   closeLabel?: string;
+  wide?: boolean;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -29,7 +30,7 @@ export default function ModalDialog({ title, closeLabel = "창 닫기", onClose,
   return createPortal(
     <dialog
       ref={dialogRef}
-      className="app-dialog"
+      className={`app-dialog${wide ? " dialog-wide" : ""}`}
       aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => {
