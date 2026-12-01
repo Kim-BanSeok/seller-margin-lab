@@ -58,16 +58,16 @@ export default function ReportGenerator({
   };
 
   return (
-    <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
-      <div className="flex items-center gap-2 mb-3">
+    <div className="calc-panel report-panel">
+      <div className="panel-heading">
         <FileText className="w-4 h-4 text-blue-600" />
-        <h3 className="text-sm font-semibold text-gray-800">리포트 생성</h3>
+        <h3 className="report-title">리포트 생성</h3>
       </div>
 
       <div className="flex gap-2">
         <button
           onClick={handleExportCSV}
-          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 transition-colors"
+          className="toolbar-button flex-1"
         >
           <Download className="w-3.5 h-3.5" />
           CSV 다운로드
@@ -75,7 +75,7 @@ export default function ReportGenerator({
         <button
           onClick={handleExportImage}
           disabled={isGenerating}
-          className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors disabled:opacity-50"
+          className="toolbar-button flex-1 disabled:opacity-50"
         >
           <ImageIcon className="w-3.5 h-3.5" />
           {isGenerating ? "생성 중..." : "이미지 저장"}

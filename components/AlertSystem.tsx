@@ -20,7 +20,7 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
   }, [settings]);
 
   const alerts = useMemo(() => {
-    if (!settings.enableAlerts) return [];
+    if (!settings.enableAlerts || (result.gmv === 0 && result.totalCosts === 0)) return [];
 
     const alertsList: Array<{ type: "error" | "warning" | "info"; message: string }> = [];
 
@@ -63,7 +63,7 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
   if (alerts.length === 0 && !showSettings) return null;
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700 shadow-sm">
+    <div className="calc-panel alert-panel">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <Bell className="w-4 h-4 text-blue-600 dark:text-blue-400" />
@@ -76,6 +76,8 @@ export default function AlertSystem({ result, status }: AlertSystemProps) {
         </div>
         <button
           onClick={() => setShowSettings(!showSettings)}
+          aria-label="알림 설정"
+          aria-expanded={showSettings}
           className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors"
         >
           <Settings className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400" />

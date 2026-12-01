@@ -97,7 +97,7 @@ export default function FeatureTabs({ activeTab, onTabChange }: FeatureTabsProps
       </div>
 
       {/* 데스크톱: 탭 형태 */}
-      <div className="hidden sm:flex gap-1 overflow-x-auto pb-2 mb-3 scrollbar-hide -mx-1 px-1">
+      <div className="feature-tabs" role="tablist" aria-label="분석 기능">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -108,7 +108,7 @@ export default function FeatureTabs({ activeTab, onTabChange }: FeatureTabsProps
                 : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-600"
             }`}
             aria-label={tab.label}
-            aria-pressed={activeTab === tab.id}
+            aria-selected={activeTab === tab.id}
             role="tab"
           >
             {tab.icon}

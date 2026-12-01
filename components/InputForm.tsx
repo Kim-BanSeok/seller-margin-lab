@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import {
   DollarSign,
   Package,
@@ -17,6 +17,8 @@ import {
 import type { InputData } from "@/lib/fees";
 import type { TaxType } from "@/lib/fees";
 import Tooltip from "./Tooltip";
+
+const InputToolsContext = createContext(false);
 
 interface InputFormProps {
   inputData: InputData;
@@ -54,6 +56,7 @@ function InputField({
   sliderMax = 100000,
   quickButtons,
 }: InputFieldProps) {
+  const showHelpers = useContext(InputToolsContext);
   const handleIncrement = () => {
     const newValue = value + step;
     onChange(max !== undefined ? Math.min(newValue, max) : newValue);
@@ -72,7 +75,7 @@ function InputField({
   };
 
   return (
-      <div className="space-y-2">
+      <div className="input-field">
         <div className="flex items-center justify-between">
           <label className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
             {icon}
@@ -82,7 +85,7 @@ function InputField({
         </div>
 
       {/* 빠른 입력 버튼 */}
-      {quickButtons && quickButtons.length > 0 && (
+      {showHelpers && quickButtons && quickButtons.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-1.5">
           {quickButtons.map((btnValue) => (
             <button
@@ -110,7 +113,7 @@ function InputField({
       )}
 
       {/* 슬라이더 (항상 표시) */}
-      {showSlider && (
+      {showHelpers && showSlider && (
         <div className="mb-2">
           <input
             type="range"
@@ -139,16 +142,16 @@ function InputField({
       )}
 
       {/* 입력 필드 */}
-      <div className="flex gap-1.5">
+      <div className="field-control">
         <button
           onClick={handleDecrement}
-          className="px-2 py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 active:bg-gray-300 dark:active:bg-gray-500 rounded transition-colors flex-shrink-0"
+          className="field-adjust"
           type="button"
           aria-label={`${label} 감소`}
         >
           <Minus className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
-        <div className="flex-1 relative">
+        <div className="field-value">
           <input
             type="text"
             value={value ? formatDisplayValue(value) : ""}
@@ -168,20 +171,21 @@ function InputField({
                 e.target.value = formatDisplayValue(value);
               }
             }}
-            className="w-full px-3 sm:px-3 py-2.5 sm:py-1.5 border border-gray-300 dark:border-gray-600 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:border-blue-500 dark:focus:border-blue-400 bg-white dark:bg-gray-800 text-right text-sm sm:text-sm font-medium text-gray-900 dark:text-gray-100"
+            className="field-input"
+            inputMode="decimal"
             placeholder="0"
             aria-label={label}
             aria-describedby={tooltip ? `${label}-tooltip` : undefined}
           />
           {suffix && value > 0 && (
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none">
+            <span className="field-unit">
               {suffix}
             </span>
           )}
         </div>
         <button
           onClick={handleIncrement}
-          className="px-2.5 sm:px-2 py-2.5 sm:py-1.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 active:bg-gray-300 dark:active:bg-gray-500 rounded transition-colors flex-shrink-0 min-w-[44px] sm:min-w-0"
+          className="field-adjust"
           type="button"
           aria-label={`${label} 증가`}
         >
@@ -193,6 +197,7 @@ function InputField({
 }
 
 export default function InputForm({ inputData, onInputChange }: InputFormProps) {
+  const [showHelpers, setShowHelpers] = useState(false);
   const handleChange = (field: keyof InputData, value: number | "general" | "simple") => {
     if (field === "taxType") {
       onInputChange(field, value as "general" | "simple");
@@ -202,9 +207,10 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
   };
 
   return (
-    <div className="space-y-3 animate-slide-up">
+    <InputToolsContext.Provider value={showHelpers}><div className="input-form">
+      <button type="button" className="input-tools-toggle" aria-pressed={showHelpers} onClick={()=>setShowHelpers(!showHelpers)}>{showHelpers ? "빠른 입력 도구 숨기기" : "빠른 입력 도구 표시"}<span>금액 버튼 · 슬라이더</span></button>
       {/* 판매가 */}
-      <div className="p-3 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+      <div className="revenue-field">
         <InputField
           label="판매가"
           value={inputData.salePrice}
@@ -220,7 +226,7 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
       </div>
 
       {/* 받은 배송비 */}
-      <div className="p-3 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg border border-green-100 dark:border-green-800">
+      <div className="revenue-field">
         <InputField
           label="받은 배송비"
           value={inputData.receivedShipping || 0}
@@ -236,7 +242,7 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
       </div>
 
       {/* 비용 항목 */}
-      <div className="space-y-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <div className="input-section">
         <div className="flex items-center gap-2 mb-2">
           <Package className="w-4 h-4 text-gray-600 dark:text-gray-400" />
           <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">비용 항목</h3>
@@ -308,7 +314,7 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
             quickButtons={[1000, 2000, 5000, 10000]}
           />
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <InputField
               label="반품율"
               value={inputData.returnRate}
@@ -339,7 +345,7 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
       </div>
 
       {/* 수수료 항목 */}
-      <div className="space-y-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <div className="input-section">
         <div className="flex items-center gap-2 mb-2">
           <CreditCard className="w-4 h-4 text-gray-600 dark:text-gray-400" />
           <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">수수료 항목</h3>
@@ -397,7 +403,7 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
       </div>
 
       {/* 부가세 설정 */}
-      <div className="space-y-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+      <div className="input-section">
         <div className="flex items-center gap-2 mb-2">
           <Percent className="w-4 h-4 text-gray-600 dark:text-gray-400" />
           <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">부가세 설정</h3>
@@ -412,7 +418,7 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
               <button
                 type="button"
                 onClick={() => handleChange("taxType", "general")}
-                className={`px-3 py-2 rounded-lg border-2 transition-all text-sm font-medium ${
+                className={`tax-type-button ${
                   (inputData.taxType ?? "general") === "general"
                     ? "border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
                     : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500"
@@ -423,7 +429,7 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
               <button
                 type="button"
                 onClick={() => handleChange("taxType", "simple")}
-                className={`px-3 py-2 rounded-lg border-2 transition-all text-sm font-medium ${
+                className={`tax-type-button ${
                   (inputData.taxType ?? "general") === "simple"
                     ? "border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300"
                     : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-500"
@@ -453,6 +459,6 @@ export default function InputForm({ inputData, onInputChange }: InputFormProps) 
           )}
         </div>
       </div>
-    </div>
+    </div></InputToolsContext.Provider>
   );
 }

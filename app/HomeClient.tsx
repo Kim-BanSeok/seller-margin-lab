@@ -3,6 +3,8 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
+import { Moon, Sun, Download, Upload, Bookmark, SlidersHorizontal, ShieldCheck, ArrowDown } from "lucide-react";
+import { formatCurrency, formatPercent } from "@/lib/utils";
 import PlatformTabs from "@/components/PlatformTabs";
 import PlatformDropdown from "@/components/PlatformDropdown";
 import PlatformSelector from "@/components/PlatformSelector";
@@ -353,59 +355,22 @@ export default function HomeClient() {
   const isCompareMode = state.platform === "compare";
 
   return (
-    <div className="min-h-screen py-2 sm:py-2 px-3 sm:px-4 lg:px-6">
+    <div className="calculator-shell">
       <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row items-start sm:items-start justify-between gap-2 sm:gap-0 mb-3">
-          <div className="flex-1 min-w-0">
-            <Header />
-            <p className="mt-2 text-xs text-gray-600 dark:text-gray-300">입력값은 자동으로 URL에 기록하지 않습니다. 공유 링크에는 원가·광고비 등 계산 조건이 포함됩니다.</p>
+        <div className="workspace-heading"><Header /><div className="workspace-note"><ShieldCheck size={17} aria-hidden="true" /><span>입력값은 이 브라우저에서 계산합니다.<br />공유할 때만 계산 조건이 링크에 담깁니다.</span></div></div>
+        <div className="calc-toolbar no-print">
+          <div className="toolbar-modes">
+            <button className="toolbar-button" aria-label="라이트 모드 토글" aria-pressed={isLightMode} onClick={() => setIsLightMode(!isLightMode)}><SlidersHorizontal aria-hidden="true" />{isLightMode ? "상세 모드" : "라이트 모드"}</button>
+            <button className="toolbar-button" aria-label="다크 모드 토글" aria-pressed={isDarkMode} onClick={() => setIsDarkMode(!isDarkMode)}>{isDarkMode ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}<span>{isDarkMode ? "밝은 화면" : "어두운 화면"}</span></button>
           </div>
-          <div className="flex flex-wrap sm:flex-nowrap gap-1.5 sm:gap-2 w-full sm:w-auto no-print">
-            <button
-              onClick={() => setIsLightMode(!isLightMode)}
-              className={`px-3 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-xs rounded transition-colors flex-1 sm:flex-none min-w-[80px] sm:min-w-0 ${
-                isLightMode
-                  ? "bg-blue-600 text-white dark:bg-blue-700"
-                  : "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-              }`}
-              aria-label="라이트 모드 토글"
-            >
-              {isLightMode ? "상세 모드" : "라이트 모드"}
-            </button>
-            <button
-              onClick={() => setIsDarkMode(!isDarkMode)}
-              className="px-3 sm:px-3 py-2 sm:py-1.5 text-xs sm:text-xs rounded transition-colors flex-1 sm:flex-none min-w-[60px] sm:min-w-0 bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
-              aria-label="다크 모드 토글"
-              title="Ctrl/Cmd + D"
-            >
-              {isDarkMode ? "☀️" : "🌙"}
-            </button>
-            <button
-              onClick={handleSaveCalculation}
-              className="px-3 sm:px-3 py-2 sm:py-1.5 bg-green-600 text-white text-xs sm:text-xs rounded hover:bg-green-700 transition-colors flex-1 sm:flex-none min-w-[60px] sm:min-w-0 dark:bg-green-700 dark:hover:bg-green-800"
-              title="Ctrl/Cmd + S"
-            >
-              저장
-            </button>
-            <button
-              onClick={handleExportJSON}
-              className="px-3 sm:px-3 py-2 sm:py-1.5 bg-purple-600 text-white text-xs sm:text-xs rounded hover:bg-purple-700 transition-colors flex-1 sm:flex-none min-w-[60px] sm:min-w-0 dark:bg-purple-700 dark:hover:bg-purple-800"
-              title="JSON 내보내기"
-            >
-              내보내기
-            </button>
-            <button
-              onClick={handleImportJSON}
-              className="px-3 sm:px-3 py-2 sm:py-1.5 bg-indigo-600 text-white text-xs sm:text-xs rounded hover:bg-indigo-700 transition-colors flex-1 sm:flex-none min-w-[60px] sm:min-w-0 dark:bg-indigo-700 dark:hover:bg-indigo-800"
-              title="JSON 가져오기"
-            >
-              가져오기
-            </button>
-            <div className="flex-shrink-0">
-              <ActionButtons onReset={handleReset} shareUrl={shareUrl} />
-            </div>
+          <div className="toolbar-actions">
+            <button className="toolbar-button" onClick={handleSaveCalculation} title="Ctrl/Cmd + S"><Bookmark aria-hidden="true" />저장</button>
+            <button className="toolbar-button" onClick={handleExportJSON} title="JSON 내보내기"><Download aria-hidden="true" />내보내기</button>
+            <button className="toolbar-button" onClick={handleImportJSON} title="JSON 가져오기"><Upload aria-hidden="true" />가져오기</button>
+            <ActionButtons onReset={handleReset} shareUrl={shareUrl} />
           </div>
         </div>
+        {!isCompareMode && !isLightMode && <a href="#calculation-results" onClick={() => setActiveFeatureTab("main")} className="mobile-profit-summary"><span>예상 순이익 <strong className={currentResult.netProfit < 0 ? "value-negative" : ""}>{formatCurrency(currentResult.netProfit)}</strong></span><span>{formatPercent(currentResult.netMarginRate)} <ArrowDown size={14} aria-hidden="true" /></span></a>}
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -428,11 +393,12 @@ export default function HomeClient() {
           ) : (
             // 일반 모드
             <>
-              <div className="mb-3">
+              <div className="platform-selection">
+                <span className="section-kicker">01 · 판매 플랫폼</span>
                 <PlatformDropdown platform={state.platform} onPlatformChange={handlePlatformChange} />
               </div>
 
-          <div className="relative mb-3">
+          <div className="relative mb-6">
             <FeatureTabs activeTab={activeFeatureTab} onTabChange={setActiveFeatureTab} />
           </div>
 
@@ -460,26 +426,26 @@ export default function HomeClient() {
           )}
 
           {!isCompareMode && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div className="calculator-grid">
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
-                className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-md"
+                className="calc-panel input-panel"
               >
-                <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">입력 정보</h2>
+                <div className="panel-heading"><div><span className="section-kicker">02 · 주문 조건</span><h2>입력 정보</h2></div><span className="panel-badge">주문 1건 기준</span></div>
                 <InputForm inputData={state.inputData} onInputChange={handleInputChange} />
               </motion.div>
 
-              <div className="space-y-3">
+              <div className="result-column">
                 {activeFeatureTab === "main" && (
                   <>
                     <div ref={reportRef} className="space-y-2.5 sm:space-y-3">
                       <motion.div
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        className="bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-lg border border-gray-200 dark:border-gray-700 shadow-md"
+                        id="calculation-results" className="calc-panel results-panel"
                       >
-                        <h2 className="text-sm sm:text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 sm:mb-3">계산 결과</h2>
+                        <div className="panel-heading"><div><span className="section-kicker">03 · 수익성 분석</span><h2>계산 결과</h2></div><span className="live-indicator"><i />실시간 계산</span></div>
                         <ResultCards result={currentResult} status={currentStatus} />
                       </motion.div>
 

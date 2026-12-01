@@ -22,14 +22,15 @@ export default function BreakdownTable({
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm overflow-hidden"
+      className="breakdown-panel"
     >
       <button
         onClick={() => setIsExpanded(!isExpanded)}
+        aria-expanded={isExpanded}
         className="w-full px-3 sm:px-3 py-3 sm:py-2 flex items-center justify-between text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors group min-h-[44px] sm:min-h-0"
       >
         <div className="flex items-center gap-2">
-          <div className="p-1 bg-gradient-to-br from-blue-500 to-indigo-600 rounded">
+          <div className="formula-icon">
             <Receipt className="w-3.5 h-3.5 text-white" />
           </div>
           <span className="font-medium text-gray-800 dark:text-gray-200 text-sm">상세 내역</span>

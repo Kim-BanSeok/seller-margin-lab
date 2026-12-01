@@ -11,14 +11,15 @@ export default function FormulaGuide() {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 rounded-lg border border-blue-200 dark:border-blue-800 shadow-sm overflow-hidden"
+      className="formula-guide"
     >
       <button
         onClick={() => setIsExpanded(!isExpanded)}
+        aria-expanded={isExpanded}
         className="w-full flex items-center justify-between p-3 sm:p-4 hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-colors group"
       >
         <div className="flex items-center gap-2">
-          <div className="p-1.5 bg-blue-600 dark:bg-blue-500 rounded-lg">
+          <div className="formula-icon">
             <Calculator className="w-4 h-4 text-white" />
           </div>
           <div className="text-left">
@@ -26,7 +27,7 @@ export default function FormulaGuide() {
               마진율은 이렇게 계산됩니다
             </h3>
             <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-0.5">
-              부가세 포함 가격으로 작성해보세요
+              계산 기준과 포함된 비용을 확인하세요
             </p>
           </div>
         </div>
